@@ -540,13 +540,13 @@ NODE_OPTIONS="--max-old-space-size=4096" npx sssg
 SSSG provides detailed logging and comprehensive reports:
 
 ```
-  ███████╗███████╗██████╗ ███████╗██╗  ██╗
-  ╚══███╔╝██╔════╝██╔══██╗██╔════╝██║  ██║
-    ███╔╝ █████╗  ██████╔╝███████╗███████║
-   ███╔╝  ██╔══╝  ██╔═══╝ ╚════██║██╔══██║
-  ███████╗███████╗██║     ███████║██║  ██║
-  ╚══════╝╚══════╝╚═╝     ╚══════╝╚═╝  ╚═╝
-  v1.0.17
+  8""""8 8""""8 8""""8 8""""8
+  8      8      8      8    "
+  8eeeee 8eeeee 8eeeee 8e
+      88     88     88 88  ee
+  e   88 e   88 e   88 88   8
+  8eee88 8eee88 8eee88 88eee8
+  v1.0.0
 
 • Configuration
   Routes      : 15 routes (3 dynamic)
