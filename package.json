@@ -1,7 +1,7 @@
 {
   "name": "@arbiseeos/sssg",
   "description": "A static site generator for modern web frameworks with route crawling and hydration support",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "Apache-2.0",
   "homepage": "https://github.com/arbiseeos/sssg",
   "keywords": [
