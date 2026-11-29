@@ -153,7 +153,10 @@ describe("logConfig", () => {
           "/",
           "/about",
           { path: "/users/:id", params: { id: ["1", "2"] } },
-          { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] },
+          {
+            params: { lang: ["en", "ar"] },
+            paths: ["/:lang", "/:lang/products"],
+          },
         ],
       });
     } finally {
