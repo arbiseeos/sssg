@@ -149,7 +149,7 @@ describe("logConfig", () => {
     try {
       logConfig({
         ...DEFAULT_CONFIG,
-        routes: ["/", "/about", { path: "/users/:id", params: { id: ["1", "2"] } }],
+        routes: ["/", "/about", { path: "/users/:id", params: { id: ["1", "2"] } }, { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] }],
       });
     } finally {
       capture.restore();
