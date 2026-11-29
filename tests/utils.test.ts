@@ -155,11 +155,6 @@ describe("logConfig", () => {
           { path: "/users/:id", params: { id: ["1", "2"] } },
           { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] },
         ],
-          "/",
-          "/about",
-          { path: "/users/:id", params: { id: ["1", "2"] } },
-          { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] },
-        ],
       });
     } finally {
       capture.restore();
