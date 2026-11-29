@@ -46,7 +46,7 @@ describe("buildCrawlerSignalScript", () => {
 
       observe(target: unknown, options: unknown): void {
         assert.equal(target, document);
-        assert.deepEqual(options, { childList: true });
+        assert.equal(JSON.stringify(options), JSON.stringify({ childList: true }));
       }
 
       disconnect(): void {

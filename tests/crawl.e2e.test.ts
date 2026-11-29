@@ -61,6 +61,18 @@ describe("crawlRoutes (end to end)", { timeout: 300_000 }, () => {
     assert.doesNotMatch(sitemap, /admin/);
   });
 
+  it("exposes the crawl signal to the app and keeps its markers out of the saved HTML", async () => {
+    const config = options({ outDir: path.join(tmp, "signal"), routes: ["/about"] });
+    const results = await crawlRoutes(config);
+    assert.equal(results[0]?.status, "success");
+
+    const html = read(config.outDir, "about", "index.html");
+    assert.match(html, /<p class="crawler-only" data-attribute="true">Additional content for crawlers<\/p>/, "app must see the global flag and the <html> attribute");
+    assert.doesNotMatch(html, /Buy now/);
+    assert.doesNotMatch(html, /data-sssg-crawling/, "the <html> attribute must be stripped from the output");
+    assert.doesNotMatch(html, /__SSSG_CRAWLING__/);
+  });
+
   it("supports flat output", async () => {
     const config = options({ outDir: path.join(tmp, "flat"), flatOutput: true, routes: ["/", "/about"] });
     await crawlRoutes(config);
