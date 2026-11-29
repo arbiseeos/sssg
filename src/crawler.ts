@@ -11,6 +11,7 @@ import prettyBytes from "pretty-bytes";
 import puppeteer from "puppeteer";
 import { errorMessage, createSpinner, formatBasePath, generateSitemap, logError, logInfo, logLabel, logStamp, logSuccess, logWarn } from "./utils.js";
 import { escapeRegExp, expandRoutes } from "./routes.js";
+import { CRAWLER_ATTRIBUTE, buildCrawlerSignalScript } from "./signal.js";
 
 type BeastiesConstructor = new (options: BeastiesOptions) => { process(html: string): Promise<string> };
 type Cache = {
@@ -194,10 +195,12 @@ export async function crawlRoutes({
 
     try {
       const idlePages: Page[] = [];
+      const crawlerSignal = buildCrawlerSignalScript();
 
       for (let i = 0; i < Math.min(concurrency, toCrawl.length); i++) {
         const page = await browser.newPage();
         await page.setViewport({ width: 1200, height: 800 });
+        await page.evaluateOnNewDocument(crawlerSignal);
         await page.setRequestInterception(true);
         page.on("request", (req: HTTPRequest) => {
           if (["image", "font"].includes(req.resourceType()) && !inlineCss) {
@@ -265,6 +268,7 @@ export async function crawlRoutes({
                 }
 
                 await new Promise((resolve) => setTimeout(resolve, 1000));
+                await page.evaluate((attribute) => document.documentElement.removeAttribute(attribute), CRAWLER_ATTRIBUTE);
                 let html = await page.content();
 
                 if (inlineCss) {

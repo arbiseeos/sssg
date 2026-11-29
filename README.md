@@ -20,6 +20,7 @@ Static site generation transforms your dynamic single-page applications into pre
 - **Watch Mode**: Automatically rebuilds when source files change
 - **Auto-Route Detection**: Intelligently infers routes from your input directory structure
 - **Hydration Support**: Seamlessly injects client-side JavaScript for interactivity
+- **Crawler Detection**: Let your components know when they are being rendered by SSSG
 - **Debug Tools**: Comprehensive debugging with screenshots and detailed logs
 - **Flexible Configuration**: Multiple configuration methods with clear precedence
 - **Interactive CLI**: User-friendly prompts guide you through setup
@@ -461,6 +462,49 @@ else createRoot(container).render(app);
 ```
 
 Hydration only works if the first client render produces the same markup as the saved HTML. Avoid values that differ between render passes (`Date.now()`, `Math.random()`, `window`-dependent branches) during the initial render.
+
+### 6. Crawler Detection
+
+While SSSG renders a route, it tells your app that it is being crawled. Use it to add content only to the pre-rendered page, or to leave out things that only make sense for a live visitor:
+
+```tsx
+const isCrawler = typeof window !== "undefined" && window.__SSSG_CRAWLING__ === true;
+
+function ProductPage() {
+  return (
+    <main>
+      <h1>Product details</h1>
+      {isCrawler && <div className="crawler-only">Additional content for crawlers</div>}
+      {!isCrawler && <button>Buy now</button>}
+    </main>
+  );
+}
+```
+
+Two signals are available, both set before any of your scripts run:
+
+| Signal                                     | Where                  | Use it from                                            |
+| ------------------------------------------ | ---------------------- | ------------------------------------------------------ |
+| `window.__SSSG_CRAWLING__ === true`        | JavaScript             | Components, routers, any script                        |
+| `data-sssg-crawling` attribute on `<html>` | The DOM while crawling | CSS (`html[data-sssg-crawling] .x { ... }`), templates |
+
+In a normal browser (and during any other server-side rendering) neither signal exists, so the flag is simply `undefined`. No import from `@arbiseeos/sssg` is needed in your app. For TypeScript, declare the global once:
+
+```ts
+declare global {
+  interface Window {
+    __SSSG_CRAWLING__?: boolean;
+  }
+}
+
+export {};
+```
+
+**Things to know:**
+
+- Only SSSG's own headless Chrome sets the signal. It is not a search-engine bot detector and never inspects user agents. Keep crawler-only content equivalent in substance to what visitors get, because serving search engines materially different content can violate their guidelines.
+- The `data-sssg-crawling` attribute is removed before the HTML is saved, so it never appears in the output. A CSS rule keyed on it affects the crawl render only, not the saved page when it is opened later.
+- With `--hydrate`, the saved HTML was rendered with the flag on, while the first client render has it off. Any markup that depends on the flag will therefore differ, which counts as a hydration mismatch (React logs it and re-renders the affected subtree on the client, up to the closest `<Suspense>` boundary). Wrapping flag-dependent parts in a `<Suspense>` boundary keeps that re-render local. Without hydration this does not apply.
 
 ## Framework-Specific Examples
 
