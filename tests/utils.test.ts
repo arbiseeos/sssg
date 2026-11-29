@@ -155,13 +155,18 @@ describe("logConfig", () => {
           { path: "/users/:id", params: { id: ["1", "2"] } },
           { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] },
         ],
+          "/",
+          "/about",
+          { path: "/users/:id", params: { id: ["1", "2"] } },
+          { params: { lang: ["en", "ar"] }, paths: ["/:lang", "/:lang/products"] },
+        ],
       });
     } finally {
       capture.restore();
     }
 
     const output = stripVTControlCharacters(capture.lines.join("\n"));
-    assert.match(output, /Routes\\s+: 8 routes \\(3 dynamic\\)/);
+    assert.match(output, /Routes\s+: 8 routes \(3 dynamic\)/);
     assert.match(output, /Framework\s+: react/);
   });
 });
